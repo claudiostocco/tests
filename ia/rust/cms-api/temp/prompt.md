@@ -38,7 +38,7 @@ O client_id, filial e user devem fazer parte do token jwt.
 Método para realizar consultas no banco de dados, recebe um corpo json com o schema, processa, gera a consulta correspondente e devolve o resultado como um array json.
 
 **Corpo**
-O client_id, filial e user devem fazer parte do token jwt.
+
 ```json
 {
     "alias": "",
@@ -53,6 +53,62 @@ O client_id, filial e user devem fazer parte do token jwt.
 }
 ```
 
+#### Metodo POST
+Método para inserir dados no banco de dados, recebe um corpo json com o schema, processa, executa a inserção correspondente e devolve o resultado em json.
+
+**Corpo**
+
+```json
+{
+    "values": {},
+    "matching": [],
+    "returning": [],
+    "up_sert": flase,
+    "children": [{}]
+}
+ou
+[
+    {
+        "values": {},
+        "matching": [],
+        "returning": [],
+        "children": [{}]
+    }
+]
+```
+
+#### Metodo PUT
+Método para alterar dados no banco de dados, recebe um corpo json com o schema, processa, executa a update correspondente e devolve o resultado em json.
+
+**Corpo**
+
+```json
+{
+    "values": {},
+    "where": [],
+    "returning": []
+}
+```
+
+#### Metodo DELETE
+Método para excluir dados no banco de dados, recebe um corpo json com o schema, processa, executa a deleção correspondente e devolve o resultado em json.
+
+**Corpo**
+
+```json
+{
+    "where": [],
+    "returning": []
+}
+```
+
+### Retorno
+Todos os métodos devem retornar json, como segue:
+```json
+{
+    
+}
+```
 
 
 ## Segurança
