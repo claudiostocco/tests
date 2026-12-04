@@ -149,7 +149,7 @@ As prioridades seguem a convenção:
 | **RF-07** | **Consentimento Explícito (Aceite/Recusa)** | Nenhuma sessão assistida pode iniciar sem ação afirmativa do usuário local. A janela de solicitação deve trazer foco visual, exibir o nome/ID do solicitante e oferecer botões claros de **Aceitar** e **Recusar**. | P0 |
 | **RF-08** | **Permissões Granulares na Sessão Assistida** | Antes de aceitar e durante a sessão ativa, o usuário assistido deve poder habilitar ou revogar permissões específicas: (1) Controle de mouse e teclado, (2) Sincronização de área de transferência e (3) Transferência de arquivos. | P0 |
 | **RF-09** | **Controle Soberano e Encerramento Imediato** | Durante toda a sessão assistida, deve existir um indicador visual persistente e discreto na máquina controlada mostrando que o acesso está ativo e oferecendo um botão de 1 clique para **Encerrar Sessão** imediatamente. | P0 |
-| **RF-10** | **Timeout de Solicitação** | Caso o usuário assistido não responda à solicitação de conexão dentro de um intervalo configurável (padrão sugerido: 60 segundos), a solicitação deve expirar automaticamente e notificar ambas as pontas. | P1 |
+| **RF-10** | **Timeout de Solicitação** | Caso o usuário assistido não responda à solicitação de conexão dentro de um intervalo configurável (padrão sugerido: 120 segundos), a solicitação deve expirar automaticamente e notificar ambas as pontas. | P1 |
 
 ### 5.3. Acesso Não Assistido (Unattended Access)
 
@@ -248,11 +248,11 @@ As prioridades seguem a convenção:
 ## 7. Regras de Negócio (RN)
 
 * **RN-01 — Prioridade do Usuário Local na Sessão Assistida:** Em qualquer atendimento ad-hoc, o comando de encerramento acionado pelo usuário assistido tem prioridade absoluta e imediata sobre qualquer ação do técnico.
-* **RN-02 — Independência do Modo Portátil:** O uso do C-Connect em modo portátil nunca deve alterar configurações permanentes do sistema operacional, instalar serviços silenciosamente ou habilitar acesso não assistido sem ação explícita do usuário.
+* **RN-02 — Independência do Modo Portátil:** O uso do C-Connect em modo portátil nunca deve alterar configurações permanentes do sistema operacional, instalar serviços silenciosamente ou habilitar acesso não assistido sem ação explícita do usuário. (**se não estiver com acesso completo**)
 * **RN-03 — Bloqueio de Acesso Não Assistido por Padrão:** Mesmo quando instalado como serviço, o acesso não assistido deve vir **desabilitado por padrão** até que o administrador configure explicitamente uma senha válida.
 * **RN-04 — Permissões Dinâmicas em Tempo Real:** Se o usuário assistido revogar uma permissão durante a sessão (ex.: desmarcar *Transferência de Arquivos* ou *Controle de Teclado/Mouse*), a restrição deve entrar em vigor imediatamente, interrompendo eventuais transferências em curso e passando o técnico para modo somente visualização quando o controle de entrada for revogado.
 * **RN-05 — Prevalência de Política de Segurança:** Se uma máquina estiver configurada para aceitar apenas conexões autorizadas ou somente modo visualização, o solicitante não pode elevar suas próprias permissões unilateralmente.
-* **RN-06 — Política de Encerramento por Inatividade (Configurável):** Sessões não assistidas podem opcionalmente suportar timeout por inatividade prolongada para reduzir a superfície de exposição em servidores críticos.
+* **RN-06 — Política de Encerramento por Inatividade (Configurável):** Sessões não assistidas podem opcionalmente suportar timeout por inatividade prolongada para reduzir a superfície de exposição em servidores críticos (Por padrão desativado).
 
 ---
 
@@ -260,8 +260,8 @@ As prioridades seguem a convenção:
 
 ### 8.1. Premissas
 1. As máquinas atendidas possuem acesso básico à internet (saída padrão) para alcançar o ambiente de coordenação em nuvem.
-2. O uso é restrito ao ecossistema interno/atendimentos conduzidos pela organização proprietária do produto.
-3. Os usuários ad-hoc possuem permissão mínima no sistema operacional para baixar e executar o binário portátil fornecido pela equipe de suporte.
+2. Os usuários ad-hoc possuem permissão mínima no sistema operacional para baixar e executar o binário portátil fornecido pela equipe de suporte.
+3. O Técnico pode precisar instalar softwares e/ou serviços, modificar configurações do SO ou outras ações avançadas durante uma sessão (**acesso completo mesmo em modo portátil**).
 
 ### 8.2. Matriz de Riscos de Produto
 
@@ -271,7 +271,6 @@ As prioridades seguem a convenção:
 | **Alertas de antivírus / SmartScreen / Gatekeeper** no executável portátil proprietário | Alto | Alta | Prever no processo de distribuição a assinatura digital oficial dos executáveis por plataforma e distribuição via canal/portal oficial confiável da organização. |
 | **Restrição de UAC / telas elevadas no Windows em modo portátil** (usuário sem admin não consegue interagir com prompts administrativos) | Médio | Alta | Documentar claramente a limitação no MVP (orientando o usuário local a aprovar prompts quando necessário) e priorizar o **RF-38** na Fase 2. |
 | **Redes corporativas com bloqueio total de conexões diretas** aumentando tráfego na nuvem | Médio | Média | Prever dimensionamento e políticas de controle de banda/qualidade adaptativa para o canal de retransmissão em nuvem. |
-| **Uso indevido da infraestrutura por terceiros** caso o executável vaze externamente | Alto | Média | Definir mecanismo de identificação/autorização da organização para técnicos ou restrição de acesso aos servidores de intermediação em nuvem. |
 
 ---
 
