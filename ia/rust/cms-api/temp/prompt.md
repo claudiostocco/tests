@@ -2,10 +2,10 @@
 Atue como um analista de requisitos/arquitetura senior.
 
 # Objetivo
-Crie dois arquivos, um prd.md (Requisitos do produto) e um para specificações tecnicas (Focado nas tecnoligias).
+Crie dois arquivos, um prd.md (Requisitos do produto) e um para especificações (spec.md).
 
 # Descrição
-Uma API Rest escrita em Rust de alto desempenho.
+Uma API Rest de alto desempenho e alta disponibilidade.
 
 ## Nome
 - Titulo: CMS Systems
@@ -41,6 +41,7 @@ Método para realizar consultas no banco de dados, recebe um corpo json com o sc
 
 ```json
 {
+    "entity": "",
     "alias": "",
     "fields": [],
     "join": [],
@@ -48,8 +49,10 @@ Método para realizar consultas no banco de dados, recebe um corpo json com o sc
     "group": [],
     "order": [],
     "having": [],
-    "page_sise": 0,
-    "page": 0
+    "pagination": {
+        "page_sise": 0,
+        "page": 0
+    }
 }
 ```
 
@@ -60,7 +63,8 @@ Método para inserir dados no banco de dados, recebe um corpo json com o schema,
 
 ```json
 {
-    "values": {},
+    "entity": "",
+    "values": {"field1": "value", "field2": 0},
     "matching": [],
     "returning": [],
     "up_sert": flase,
@@ -69,7 +73,8 @@ Método para inserir dados no banco de dados, recebe um corpo json com o schema,
 ou
 [
     {
-        "values": {},
+        "entity": "",
+        "values": {"field1": "value", "field2": 0},
         "matching": [],
         "returning": [],
         "children": [{}]
@@ -84,7 +89,8 @@ Método para alterar dados no banco de dados, recebe um corpo json com o schema,
 
 ```json
 {
-    "values": {},
+    "entity": "",
+    "values": {"field1": "value", "field2": 0},
     "where": [],
     "returning": []
 }
@@ -92,11 +98,13 @@ Método para alterar dados no banco de dados, recebe um corpo json com o schema,
 
 #### Metodo DELETE
 Método para excluir dados no banco de dados, recebe um corpo json com o schema, processa, executa a deleção correspondente e devolve o resultado em json.
+As deleções não serão fisicas, somente altera o campo "status" para "C" (Canceledo).
 
 **Corpo**
 
 ```json
 {
+    "entity": "",
     "where": [],
     "returning": []
 }
@@ -104,12 +112,20 @@ Método para excluir dados no banco de dados, recebe um corpo json com o schema,
 
 ### Retorno
 Todos os métodos devem retornar json, como segue:
+
+Sucesso (Status 2XX):
 ```json
 {
     
 }
 ```
 
+Erro (Status 4XX, 5XX):
+```json
+{
+    
+}
+```
 
 ## Segurança
 1 - Autenticação a nível de aplicação usando JWT
