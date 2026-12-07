@@ -4,8 +4,8 @@
 | :--- | :--- |
 | **Produto** | **C-Connect** *(nome de trabalho)* |
 | **Categoria** | Aplicação Desktop de Suporte e Acesso Remoto |
-| **Versão do Documento** | 1.0 |
-| **Data** | 03/12/2026 |
+| **Versão do Documento** | 1.1 |
+| **Data** | 07/12/2026 |
 | **Modelo de Uso** | Uso Interno Proprietário (sem comercialização direta) |
 | **Plataformas Alvo** | Desktop: Windows, macOS e Linux (controle bidirecional) |
 | **Status** | Baseline Inicial de Requisitos de Produto |
@@ -39,15 +39,15 @@ O **C-Connect** é uma aplicação desktop proprietária, multiplataforma e de u
 * **Modo Portátil (Sem Instalação)** para atendimento rápido ad-hoc e **Modo Instalado (Serviço)** para técnicos e máquinas com acesso permanente.
 * **Acesso Assistido (Ad-Hoc):** identificação por código/ID único, solicitação de conexão e aceite explícito na máquina remota.
 * **Acesso Não Assistido:** configuração de credencial/senha fixa para conexão direta a máquinas e servidores sem operador local.
+* **Privilégios Administrativos / Elevação (Admin / UAC / Root) como Modo Padrão:** garantia de que o técnico possa instalar softwares/serviços, alterar configurações do SO, interagir com telas elevadas (UAC) e acessar pastas/arquivos de sistema, sendo o modo elevado oferecido por padrão na conexão.
 * **Controle Remoto Completo:** visualização de tela em tempo real, controle de teclado/mouse, suporte a múltiplos monitores e ajuste de qualidade/desempenho.
-* **Transferência de Arquivos:** troca bidirecional de arquivos e pastas entre controlador e controlado.
+* **Transferência de Arquivos:** troca bidirecional de arquivos e pastas entre controlador e controlado (incluindo diretórios protegidos quando em sessão elevada).
 * **Sincronização de Área de Transferência (Clipboard):** compartilhamento bidirecional de conteúdo copiado entre as máquinas durante a sessão.
 * **Serviço de Intermediação em Nuvem:** registro de endereços/IDs, verificação de disponibilidade e estabelecimento de conexão através de firewalls/NAT corporativos.
 
 ### 2.2. Implementação Futura Planejada (Fase 2 — Recursos Avançados de Suporte)
 * **Modo Privacidade (Tela de Privacidade):** escurecimento/ocultação do monitor físico remoto e bloqueio opcional da entrada local durante tarefas sensíveis.
 * **Reinicialização Remota com Reconexão Automática:** reiniciar a máquina remota (incluindo suporte a modo seguro quando aplicável) e restabelecer a sessão automaticamente após o retorno do sistema.
-* **Elevação de Privilégios (Admin / UAC / Root):** visualização e interação com janelas elevadas do sistema operacional e solicitação de elevação de sessão sob demanda.
 
 ### 2.3. Evoluções Opcionais (Backlog / Fase 3+ — Sob Demanda)
 * Chat textual integrado à sessão e anotações visuais na tela (ponteiro/destaque).
@@ -108,8 +108,8 @@ flowchart LR
 2. A aplicação abre em segundos, conecta-se automaticamente ao serviço de coordenação e exibe em destaque o **ID deste dispositivo** (com botão de copiar com 1 clique).
 3. O usuário informa o ID ao técnico (por telefone, mensagem ou chamado).
 4. O técnico insere o ID em sua aplicação C-Connect e solicita a conexão.
-5. Na tela do usuário assistido surge uma janela clara de solicitação de acesso, informando quem está solicitando e quais permissões estão habilitadas (controle de tela, clipboard, arquivos).
-6. O usuário clica em **Aceitar**. A sessão é estabelecida e um indicador persistente (barra ou borda sutil + botão **Encerrar Sessão**) permanece visível para o assistido.
+5. Na tela do usuário assistido surge uma janela clara de solicitação de acesso, informando quem está solicitando, oferecendo por padrão o **modo administrativo/elevado** (para permitir instalação de softwares, ajustes do SO e acesso a arquivos de sistema) e exibindo as permissões habilitadas (controle de tela, clipboard, arquivos).
+6. O usuário clica em **Aceitar** (aprovando o prompt de elevação do SO quando aplicável, ou prosseguindo em modo padrão caso não possua direitos administrativos — situação na qual o técnico também pode elevar a sessão fornecendo credenciais administrativas). A sessão é estabelecida e um indicador persistente (barra ou borda sutil + botão **Encerrar Sessão**) permanece visível para o assistido.
 7. Ao encerrar a sessão e fechar o aplicativo portátil, nenhum serviço permanente fica ativo em segundo plano na máquina do usuário.
 
 #### Jornada B — Acesso Não Assistido (Servidores / Máquinas Gerenciadas)
@@ -131,15 +131,16 @@ As prioridades seguem a convenção:
 * **P1 (Importante no MVP):** agrega alta produtividade ao suporte inicial, podendo entrar na segunda metade do ciclo 1.0.
 * **F2 (Fase 2 — Implementação Futura):** escopo explicitamente planejado para evolução pós-MVP.
 
-### 5.1. Modos de Execução, Instalação e Identificação
+### 5.1. Modos de Execução, Privilégios e Identificação
 
 | ID | Requisito | Descrição Funcional e Critérios de Aceitação | Prioridade |
 | :--- | :--- | :--- | :---: |
-| **RF-01** | **Execução Portátil (Sem Instalação)** | O aplicativo deve poder ser executado diretamente a partir de um único artefato executável/pacote portátil sem exigir processo de instalação nem privilégios de administrador para o fluxo ad-hoc básico. Ao ser fechado, não deve deixar processos residentes em execução. | P0 |
-| **RF-02** | **Modo Instalado (Serviço do Sistema)** | O usuário/administrador deve poder optar, a partir do próprio aplicativo ou instalador dedicado, por instalar o C-Connect no sistema operacional, permitindo inicialização automática com o SO e disponibilidade em segundo plano (pré-requisito para acesso não assistido). | P0 |
+| **RF-01** | **Execução Portátil (Sem Instalação)** | O aplicativo deve poder ser executado diretamente a partir de um único artefato executável/pacote portátil sem exigir processo de instalação. Deve iniciar mesmo sem privilégios administrativos prévios (para que qualquer usuário consiga receber suporte), oferecendo elevação administrativa como modo padrão no estabelecimento da sessão (**RF-38**). Ao ser fechado, não deve deixar processos residentes em execução. | P0 |
+| **RF-02** | **Modo Instalado (Serviço do Sistema)** | O usuário/administrador deve poder optar, a partir do próprio aplicativo ou instalador dedicado, por instalar o C-Connect no sistema operacional, permitindo inicialização automática com o SO, contexto elevado nativo e disponibilidade em segundo plano (pré-requisito para acesso não assistido). | P0 |
 | **RF-03** | **Identificação Única do Dispositivo (ID)** | Cada dispositivo deve receber um identificador numérico (ou alfanumérico curto) único, persistente e fácil de ditar verbalmente (ex.: blocos separados visualmente, como `123 456 789`), exibido em destaque na tela inicial com ação de cópia rápida. | P0 |
 | **RF-04** | **Indicador de Status de Conectividade** | A interface deve exibir de forma inequívoca se o aplicativo está pronto para receber/iniciar conexões (conectado ao serviço em nuvem), reconectando ou offline, com mensagem clara em caso de falha de rede. | P0 |
 | **RF-05** | **Identificação Amigável do Solicitante** | O técnico deve poder configurar um nome de exibição (ex.: *"João Silva — Suporte TI"*) que será apresentado na janela de aceite do usuário assistido para aumentar a confiança no atendimento. | P1 |
+| **RF-38** | **Elevação de Privilégios e Acesso Administrativo Padrão (Admin / UAC / Root)** | Garantir que o técnico (controlador) possua privilégios administrativos na máquina remota para instalar softwares/serviços, alterar configurações do sistema operacional, acessar pastas/arquivos protegidos de sistema (inclusive na transferência de arquivos) e visualizar/interagir com prompts administrativos (como telas UAC no Windows). **Este deve ser o modo oferecido por padrão na conexão:** em máquinas instaladas como serviço, opera elevado nativamente; em sessões ad-hoc portáteis, o aceite padrão aciona a elevação (via aprovação local ou fornecimento de credenciais administrativas pelo técnico), reiniciando/promovendo o agente e retomando automaticamente a mesma sessão sem fricção. Caso a elevação não seja possível ou concedida, deve permitir fallback explícito para sessão sem privilégios, sinalizando a limitação ao técnico com opção de **Solicitar Elevação** a qualquer momento. | P0 |
 
 ### 5.2. Acesso Assistido (Ad-Hoc)
 
@@ -149,7 +150,7 @@ As prioridades seguem a convenção:
 | **RF-07** | **Consentimento Explícito (Aceite/Recusa)** | Nenhuma sessão assistida pode iniciar sem ação afirmativa do usuário local. A janela de solicitação deve trazer foco visual, exibir o nome/ID do solicitante e oferecer botões claros de **Aceitar** e **Recusar**. | P0 |
 | **RF-08** | **Permissões Granulares na Sessão Assistida** | Antes de aceitar e durante a sessão ativa, o usuário assistido deve poder habilitar ou revogar permissões específicas: (1) Controle de mouse e teclado, (2) Sincronização de área de transferência e (3) Transferência de arquivos. | P0 |
 | **RF-09** | **Controle Soberano e Encerramento Imediato** | Durante toda a sessão assistida, deve existir um indicador visual persistente e discreto na máquina controlada mostrando que o acesso está ativo e oferecendo um botão de 1 clique para **Encerrar Sessão** imediatamente. | P0 |
-| **RF-10** | **Timeout de Solicitação** | Caso o usuário assistido não responda à solicitação de conexão dentro de um intervalo configurável (padrão sugerido: 60 segundos), a solicitação deve expirar automaticamente e notificar ambas as pontas. | P1 |
+| **RF-10** | **Timeout de Solicitação** | Caso o usuário assistido não responda à solicitação de conexão dentro de um intervalo configurável (padrão sugerido: 120 segundos), a solicitação deve expirar automaticamente e notificar ambas as pontas. | P1 |
 
 ### 5.3. Acesso Não Assistido (Unattended Access)
 
@@ -207,7 +208,6 @@ As prioridades seguem a convenção:
 | :--- | :--- | :--- | :---: |
 | **RF-36** | **Modo Privacidade (Privacy Screen)** | Permitir ao técnico ativar o escurecimento/ocultação do monitor físico da máquina remota e o bloqueio temporário de teclado/mouse locais ao digitar credenciais administrativas ou manipular informações confidenciais. Deve existir salvaguarda obrigatória: ao encerrar ou perder a conexão, a tela e os periféricos locais devem ser restaurados automaticamente. | F2 |
 | **RF-37** | **Reinicialização Remota com Reconexão Automática** | Permitir acionar o reinício da máquina remota (modo normal e, quando suportado pelo SO, modo seguro com rede) a partir da barra de sessão, mantendo a sessão do técnico em estado de *Aguardando retorno do dispositivo* e reconectando automaticamente assim que o serviço remoto voltar online. | F2 |
-| **RF-38** | **Elevação de Privilégios (Admin / UAC / Root)** | Permitir que o técnico visualize e interaja com prompts administrativos do sistema (como telas de UAC no Windows). Em sessões ad-hoc iniciadas sem privilégio elevado, oferecer fluxo assistido para **Solicitar Elevação**, onde o técnico fornece credenciais administrativas ou o usuário local aprova a elevação, reiniciando o agente com privilégios elevados e retomando a mesma sessão sem fricção. | F2 |
 
 ---
 
@@ -224,7 +224,7 @@ As prioridades seguem a convenção:
 * **RNF-06 — Criptografia Ponta a Ponta:** Todo o tráfego de sessão (vídeo, eventos de entrada, área de transferência e arquivos) deve ser criptografado de ponta a ponta entre as duas aplicações locais.
 * **RNF-07 — Isolamento da Camada de Nuvem:** O ambiente em nuvem deve processar apenas metadados mínimos necessários para descoberta, autenticação de sessão e roteamento/retransmissão opaca, nunca tendo acesso em texto claro ao conteúdo da sessão.
 * **RNF-08 — Proteção de Credenciais Locais:** Senhas de acesso não assistido nunca devem ser armazenadas em texto puro. Caso o técnico opte por memorizar senhas de máquinas gerenciadas, estas devem ser protegidas utilizando mecanismos seguros do sistema operacional local.
-* **RNF-09 — Controle de Acesso Organizacional (Uso Interno):** Como o produto é de uso interno proprietário, o ambiente de coordenação em nuvem deve oferecer meios para restringir ou identificar o uso dentro do escopo autorizado pela organização, evitando abuso por terceiros externos não autorizados.
+* **RNF-09 — Controle de Acesso Organizacional (Uso Interno):** Como o produto é de uso interno proprietário, o ambiente de coordenação em nuvem deve oferecer meios para identificar o uso dentro do escopo autorizado pela organização, evitando abuso por terceiros externos não autorizados.
 * **RNF-10 — Sem Acesso Silencioso Indevido:** Em sessões assistidas, é proibido ocultar o estado de conexão ativa do usuário local. O modo privacidade (Fase 2) só poderá ser permitido mediante política/configuração explícita em máquinas autorizadas.
 
 ### 6.3. Compatibilidade e Experiência Multiplataforma
@@ -248,11 +248,12 @@ As prioridades seguem a convenção:
 ## 7. Regras de Negócio (RN)
 
 * **RN-01 — Prioridade do Usuário Local na Sessão Assistida:** Em qualquer atendimento ad-hoc, o comando de encerramento acionado pelo usuário assistido tem prioridade absoluta e imediata sobre qualquer ação do técnico.
-* **RN-02 — Independência do Modo Portátil:** O uso do C-Connect em modo portátil nunca deve alterar configurações permanentes do sistema operacional, instalar serviços silenciosamente ou habilitar acesso não assistido sem ação explícita do usuário.
+* **RN-02 — Independência do Modo Portátil:** O uso do C-Connect em modo portátil nunca deve alterar configurações permanentes do sistema operacional, instalar serviços silenciosamente ou habilitar acesso não assistido sem ação explícita do usuário (**Se não estiver com acesso completo**).
 * **RN-03 — Bloqueio de Acesso Não Assistido por Padrão:** Mesmo quando instalado como serviço, o acesso não assistido deve vir **desabilitado por padrão** até que o administrador configure explicitamente uma senha válida.
 * **RN-04 — Permissões Dinâmicas em Tempo Real:** Se o usuário assistido revogar uma permissão durante a sessão (ex.: desmarcar *Transferência de Arquivos* ou *Controle de Teclado/Mouse*), a restrição deve entrar em vigor imediatamente, interrompendo eventuais transferências em curso e passando o técnico para modo somente visualização quando o controle de entrada for revogado.
 * **RN-05 — Prevalência de Política de Segurança:** Se uma máquina estiver configurada para aceitar apenas conexões autorizadas ou somente modo visualização, o solicitante não pode elevar suas próprias permissões unilateralmente.
-* **RN-06 — Política de Encerramento por Inatividade (Configurável):** Sessões não assistidas podem opcionalmente suportar timeout por inatividade prolongada para reduzir a superfície de exposição em servidores críticos.
+* **RN-06 — Política de Encerramento por Inatividade (Configurável):** Sessões não assistidas podem opcionalmente suportar timeout por inatividade prolongada para reduzir a superfície de exposição em servidores críticos (**Desativado por padrão**).
+* **RN-07 — Acesso Elevado como Padrão e Fallback Transparente:** Toda solicitação de suporte deve oferecer o modo com privilégios administrativos como padrão para garantir capacidade plena de manutenção (instalação de softwares/serviços, configurações do SO e acesso a diretórios de sistema). Caso a elevação seja recusada ou indisponível no momento, o aplicativo deve permitir fallback para sessão de usuário comum, exibindo ao técnico um indicador claro de que a sessão não está elevada.
 
 ---
 
@@ -260,8 +261,8 @@ As prioridades seguem a convenção:
 
 ### 8.1. Premissas
 1. As máquinas atendidas possuem acesso básico à internet (saída padrão) para alcançar o ambiente de coordenação em nuvem.
-2. O uso é restrito ao ecossistema interno/atendimentos conduzidos pela organização proprietária do produto.
-3. Os usuários ad-hoc possuem permissão mínima no sistema operacional para baixar e executar o binário portátil fornecido pela equipe de suporte.
+2. Os usuários ad-hoc possuem permissão mínima no sistema operacional para baixar e executar o binário portátil fornecido pela equipe de suporte.
+3. O Técnico (Controlador) pode precisar instalar software/serviços, alterar configurações do SO e ter acesso pastas/arquivos de sistema que exigem direitos administrativos. Isso precisa ser garantido.
 
 ### 8.2. Matriz de Riscos de Produto
 
@@ -269,7 +270,7 @@ As prioridades seguem a convenção:
 | :--- | :---: | :---: | :--- |
 | **Fricção de permissões no macOS e Linux moderno** (bloqueio de captura de tela/input sem aprovação do SO) | Alto | Alta | Criar fluxo de onboarding visual assistido no primeiro uso ad-hoc que abre diretamente a tela de permissões do sistema com passo a passo ilustrado. |
 | **Alertas de antivírus / SmartScreen / Gatekeeper** no executável portátil proprietário | Alto | Alta | Prever no processo de distribuição a assinatura digital oficial dos executáveis por plataforma e distribuição via canal/portal oficial confiável da organização. |
-| **Restrição de UAC / telas elevadas no Windows em modo portátil** (usuário sem admin não consegue interagir com prompts administrativos) | Médio | Alta | Documentar claramente a limitação no MVP (orientando o usuário local a aprovar prompts quando necessário) e priorizar o **RF-38** na Fase 2. |
+| **Restrição de UAC / elevação administrativa em contas sem privilégio no modo portátil** (usuário final padrão não consegue aprovar elevação local sem credencial de administrador) | Alto | Alta | Implementar o **RF-38 (P0)** já no MVP oferecendo conexão elevada por padrão, com suporte para o técnico fornecer credenciais administrativas e retomar a sessão elevada automaticamente, além de fallback transparente para sessão restrita quando não houver credencial disponível. |
 | **Redes corporativas com bloqueio total de conexões diretas** aumentando tráfego na nuvem | Médio | Média | Prever dimensionamento e políticas de controle de banda/qualidade adaptativa para o canal de retransmissão em nuvem. |
 | **Uso indevido da infraestrutura por terceiros** caso o executável vaze externamente | Alto | Média | Definir mecanismo de identificação/autorização da organização para técnicos ou restrição de acesso aos servidores de intermediação em nuvem. |
 
@@ -281,8 +282,8 @@ As prioridades seguem a convenção:
 
 | Fase | Foco Principal | Entregáveis de Produto |
 | :--- | :--- | :--- |
-| **Fase 1 (MVP — Release 1.0)** | Núcleo de suporte remoto confiável e ágil | Executável portátil ad-hoc + modo instalado (Win/macOS/Linux); ID único e nuvem de descoberta/intermediação; Acesso assistido com aceite e permissões granulares; Acesso não assistido com senha; Controle remoto multi-monitor com ajuste de qualidade; Transferência de arquivos bidirecional; Sincronização de clipboard; Recentes/favoritos locais. |
-| **Fase 2 (Recursos Avançados)** | Paridade com cenários avançados de TI | Modo Privacidade (escurecer tela + bloqueio local com fail-safe); Reinicialização remota com reconexão automática; Elevação de privilégios (Admin/UAC/Root) sob demanda. |
+| **Fase 1 (MVP — Release 1.0)** | Núcleo de suporte remoto confiável e ágil | Executável portátil ad-hoc + modo instalado (Win/macOS/Linux); Elevação de privilégios (Admin/UAC/Root) oferecida como modo padrão de conexão (**RF-38**); ID único e nuvem de descoberta/intermediação; Acesso assistido com aceite e permissões granulares; Acesso não assistido com senha; Controle remoto multi-monitor com ajuste de qualidade; Transferência de arquivos bidirecional; Sincronização de clipboard; Recentes/favoritos locais. |
+| **Fase 2 (Recursos Avançados)** | Paridade com cenários avançados de TI | Modo Privacidade (escurecer tela + bloqueio local com fail-safe); Reinicialização remota com reconexão automática. |
 | **Fase 3 (Evolução Opcional)** | Escala operacional e governança *(se houver demanda)* | Catálogo centralizado de dispositivos; Chat integrado e ponteiro/anotação na tela; Logs centralizados de auditoria e gravação opcional de sessões. |
 
 ### 9.2. Métricas de Sucesso (KPIs)
