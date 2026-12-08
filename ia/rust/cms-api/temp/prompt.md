@@ -112,18 +112,31 @@ As deleções não serão fisicas, somente altera o campo "status" para "C" (Can
 
 ### Retorno
 Todos os métodos devem retornar json, como segue:
+- Para o método GET incluir "pagination" caso tenha informado paginação (Não incluir "affectedRows").
+- Para POST/PUT/DELETE incluir "affectedRows" com a quantidade de resgistros afetados (Não incluir "pagination").
 
 Sucesso (Status 2XX):
 ```json
 {
-    
+    "data": [],
+    "affectedRows": 1,
+    "pagination": {
+        "page": 1,
+        "totalPages": 10
+    }
 }
 ```
+
+- O código do erro ("code") não deve ser repetição do statusCode do http, ele deve ser um código para especificar o erro, como erros de chave primária em caso de inserção de registros, erros de SQL pode-se especificar o que aconteceu, por exemplo se estiver consultando um registro de cadastro que está com STATUS "C" (cancelado), pode-se retornar o statusCode http 404 e um código de erro específico para indicar que é registro cancelado.
 
 Erro (Status 4XX, 5XX):
 ```json
 {
-    
+    "error": {
+        "message": "",
+        "code": "ERROR_CODE",
+        "details": []
+    }
 }
 ```
 
