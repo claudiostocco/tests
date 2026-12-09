@@ -1,5 +1,6 @@
 {
-    "values": {},
+    "entity": "",
+    "values": {"field1": "value", "field2": 0},
     "where": [],
     "returning": []
 }

@@ -8,11 +8,10 @@ Crie dois arquivos, um prd.md (Requisitos do produto) e um para especificações
 Uma API Rest de alto desempenho e alta disponibilidade.
 
 ## Nome
-- Titulo: CMS Systems
-- Nome app: cmsapi
+- cmsapi
 
 ## Detalhes
-1 - Abstração de banco de dados, ou seja, pode conectar com multiplos SGDBs (Firebird, PostgreSQL, Oracle, MySql) (Já implementar compatibilidade para Firebird e PostgreeSQL na primeira versão).
+1 - Abstração de banco de dados, ou seja, pode conectar com multiplos SGDBs (Firebird, PostgreSQL, Oracle, MySql) (Já considerar compatibilidade e incluir testes para Firebird e PostgreeSQL na primeira versão).
 2 - Usar Clean Code e Clean Architeture.
 
 ## endpoints
@@ -36,18 +35,21 @@ O client_id, filial e user devem fazer parte do token jwt.
 4 - "/query" -> Endpoint curinga, métodos GET, POST, PUT e DELETE. Corpo e retorno em json. (Com auth)
 #### Metodo GET
 Método para realizar consultas no banco de dados, recebe um corpo json com o schema, processa, gera a consulta correspondente e devolve o resultado como um array json.
+- Todos os arrays são listas de string;
+- Não é necessário informar a tag não usada (Ex.: Se não tiver paginação não informa a tag "pagination")
+- Datas devem ser passadas sempre no formato ISO sem o "Z" ("AAAA-MM-DD" ou "AAAA-MM-DDThh:mm:ss").
 
 **Corpo**
 
 ```json
 {
-    "entity": "",
-    "alias": "",
-    "fields": [],
-    "join": [],
-    "where": [],
+    "entity": "table",
+    "alias": "t",
+    "fields": ["field1", "field2", "select x.fieldx from tablex x where x.key = t.key as field3"],
+    "join": ["inner join jointable j on j.key = t.key"],
+    "where": ["t.date >= '2026-12-01'", "field1 is not null"],
     "group": [],
-    "order": [],
+    "order": ["field1"],
     "having": [],
     "pagination": {
         "page_sise": 0,
@@ -67,7 +69,7 @@ Método para inserir dados no banco de dados, recebe um corpo json com o schema,
     "values": {"field1": "value", "field2": 0},
     "matching": [],
     "returning": [],
-    "up_sert": flase,
+    "up_sert": false,
     "children": [{}]
 }
 ou

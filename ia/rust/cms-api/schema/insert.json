@@ -1,14 +1,16 @@
 {
-    "values": {},
+    "entity": "",
+    "values": {"field1": "value", "field2": 0},
     "matching": [],
     "returning": [],
-    "up_sert": flase,
+    "up_sert": false,
     "children": [{}]
 }
 ou
 [
     {
-        "values": {},
+        "entity": "",
+        "values": {"field1": "value", "field2": 0},
         "matching": [],
         "returning": [],
         "children": [{}]

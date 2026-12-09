@@ -1,4 +1,5 @@
 {
+    "entity": "",
     "alias": "",
     "fields": [],
     "join": [],
@@ -6,6 +7,8 @@
     "group": [],
     "order": [],
     "having": [],
-    "page_sise": 0,
-    "page": 0
+    "pagination": {
+        "page_sise": 0,
+        "page": 0
+    }
 }
