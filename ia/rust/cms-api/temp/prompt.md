@@ -144,6 +144,11 @@ Erro (Status 4XX, 5XX):
 
 ## Segurança
 1 - Autenticação a nível de aplicação usando JWT
+2 - Para gerar o token JWT deve conectar-se ao banco de dados (Firebird) "credencial", que contem a tabela "EMPRESACREDENCIAL". Nesta tabela consulta pelo "client_id" e "filial" e valida pelo "client_key". Nesta tabela enconta-se o campo "CONNECTIONID" onde tem a url de conexão com o banco de dados de trabalho.
 
 # Não Faça
 Não implemente código neste momento, apenas documentação inicial para analise.
+Não leia a pasta temp.
+
+# Intruções
+Me faça perguntas se necessário.
